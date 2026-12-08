@@ -13,7 +13,7 @@ Playwright config is in `playwright.config.ts`.
 | `forbidOnly` | `!!process.env.CI` | CI fails if `test.only` is used. |
 | `retries` | `env.retries` | Both CI and local runs use retries from the selected environment config. |
 | `workers` | `process.env.CI ? 1 : undefined` | CI uses one worker. Local runs can use default workers. |
-| `reporter` | `html` | Playwright creates an HTML report. |
+| `reporter` | `list` and `allure-playwright` | Prints test results in the terminal and writes Allure result files to `allure-results/`. |
 | `use.baseURL` | `env.baseURL` | UI base URL comes from the selected environment config. |
 | Browser project `use.headless` | `env.headless` | `getEnvironment()` resolves `HEADLESS` locally and forces headless mode in CI. |
 | `projects` | `api` plus `env.projects` | API tests run in one dedicated project; `TEST_BROWSER` selects one browser or the environment's default browser list is used. |
@@ -53,9 +53,9 @@ The `api` project uses `testDir: './tests/api'` and `use.baseURL: env.baseApiURL
 
 ## Failure Artifacts
 
-Playwright attaches screenshots and traces from failed UI tests to the HTML report. Traces are retained even with `retries: 0`. A failure before a page or browser context is created may have no screenshot or trace; API-only tests do not produce browser screenshots.
+Playwright attaches screenshots and traces from failed UI tests to the Allure results. Traces are retained even with `retries: 0`. A failure before a page or browser context is created may have no screenshot or trace; API-only tests do not produce browser screenshots.
 
-The CI workflow uploads `playwright-report/`, including its attachments, as the `playwright-report` artifact. Existing reports are not changed by configuration updates. Open a new report locally with `npx playwright show-report` or download and extract the CI artifact first. See [CI Artifacts](./ci.md#artifact).
+The CI workflow uploads both the raw `allure-results/` and generated `allure-report/` artifacts. Push runs also publish the report to GitHub Pages; PR runs keep the HTML report attached to their workflow run. See [CI Artifacts](./ci.md#artifact).
 
 ## Optional Settings
 

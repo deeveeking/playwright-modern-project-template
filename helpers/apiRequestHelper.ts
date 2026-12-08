@@ -12,8 +12,8 @@ class ApiRequestHelper {
 
     public static async getApiToken(): Promise<string> {
         if (!ApiRequestHelper.tokenPromise) {
-            const email = process.env.API_ADMIN_EMAIL;
-            const password = process.env.API_ADMIN_PASSWORD;
+            const email = getEnvironment().adminUser.email;
+            const password = getEnvironment().adminUser.password;
 
             if (!email || !password) {
                 throw new Error("API_ADMIN_EMAIL and API_ADMIN_PASSWORD must be set for authenticated API requests");

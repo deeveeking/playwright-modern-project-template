@@ -274,11 +274,13 @@ API requests also require `API_ADMIN_EMAIL` and `API_ADMIN_PASSWORD`, supplied t
 
 ## Reports
 
-Failed UI tests save screenshots when a page is available and retain traces, even without retries. These attachments appear in the HTML report and in the report uploaded by CI.
+The `list` reporter prints test results in the terminal. The Allure reporter writes result files and attachments to `allure-results/`. Failed UI tests save screenshots when a page is available and retain traces, even without retries. Install the Allure CLI separately before generating a local HTML report.
 
 ```bash
-npx playwright show-report
+npm install --global allure-commandline@latest
+allure generate allure-results --clean -o allure-report
+allure open allure-report
 ```
 
-See [Failure Artifacts](./playwright-config.md#failure-artifacts) and [CI](./ci.md#artifact).
+The CI workflow uploads the generated report as an `allure-report` artifact; download and extract it to view that run's report. Push runs also publish the latest report to GitHub Pages. See [Failure Artifacts](./playwright-config.md#failure-artifacts) and [CI](./ci.md#artifact).
 

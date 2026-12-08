@@ -15,7 +15,7 @@ Playwright runs directly on the GitHub runner.
 
 The workflow runs on:
 
-- push to `main` or `master`
+- push to any branch
 - pull request targeting `main` or `master`
 
 ## What It Does
@@ -28,24 +28,24 @@ The workflow runs on:
 6. Waits for HTTP availability at `http://localhost:4200` and `http://localhost:8091/status`.
 7. Installs Playwright browsers and system dependencies.
 8. Runs `npx playwright test` with `TEST_ENV=dev`; `getEnvironment()` selects headless mode because GitHub Actions supplies `CI=true`.
-9. Collects application logs and uploads report artifacts.
-10. Stops the Compose project and removes its volumes using a cleanup step with `always()`.
+9. Generates an Allure HTML report when results exist, including when tests fail, and uploads the raw results and HTML report as artifacts.
+10. Collects application logs and uploads the logs artifact.
+11. Stops the Compose project and removes its volumes using a cleanup step with `always()`.
+12. Deploys the report to GitHub Pages after push events.
 
 ## Artifact
 
-The `playwright-report` artifact is retained for 30 days. It contains `playwright-report/`, including attachments copied into the HTML report, and is uploaded unless the job is cancelled.
+The `allure-results` and `allure-report` artifacts are retained for 30 days. The first contains raw Allure result files and attachments; the second contains the generated HTML report. Both are uploaded for push and pull request runs when the report is available.
+
+Push runs publish the generated report to GitHub Pages, including pushes to feature branches before a merge and runs where tests fail after producing results. Each deployment replaces the report at the Pages URL, so it shows the most recently deployed push. Pull request runs keep their own HTML report as an Actions artifact but do not deploy it to Pages. Pushing to a branch with an open PR can trigger both the push and PR workflow runs.
+
+For local report generation, install the Allure CLI and run `allure generate allure-results --clean -o allure-report`; see [Commands](./commands.md#reports). Set the Pages source to **GitHub Actions** in repository settings and allow the `github-pages` environment to deploy from branches whose pushes should publish a report.
 
 The `docker-logs` artifact is also retained for 30 days. It contains container status, Docker Compose logs, and the Laravel log when available. Log collection and upload use `always()` so failed setup or tests can still be investigated. Logs are collected before container and volume cleanup.
 
 Failed UI tests save screenshots when a page is available and retain traces, including on the first attempt with no retries. Failures before browser or page creation may have no browser artifacts. API-only tests do not produce browser screenshots.
 
-Download and extract the artifact, then open it locally:
-
-```bash
-npx playwright show-report path/to/extracted/report
-```
-
-Attachments are available on the failed test's page in the report. Changing recording settings affects future runs only.
+Attachments are available in the generated Allure report. Changing recording settings affects future runs only.
 
 ## Environment Variables
 
