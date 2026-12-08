@@ -31,15 +31,15 @@ The workflow runs on:
 9. Generates an Allure HTML report when results exist, including when tests fail, and uploads the raw results and HTML report as artifacts.
 10. Collects application logs and uploads the logs artifact.
 11. Stops the Compose project and removes its volumes using a cleanup step with `always()`.
-12. Deploys the report to GitHub Pages after push events.
+12. Deploys the report to GitHub Pages only after pushes to `main` or `master`.
 
 ## Artifact
 
 The `allure-results` and `allure-report` artifacts are retained for 30 days. The first contains raw Allure result files and attachments; the second contains the generated HTML report. Both are uploaded for push and pull request runs when the report is available.
 
-Push runs publish the generated report to GitHub Pages, including pushes to feature branches before a merge and runs where tests fail after producing results. Each deployment replaces the report at the Pages URL, so it shows the most recently deployed push. Pull request runs keep their own HTML report as an Actions artifact but do not deploy it to Pages. Pushing to a branch with an open PR can trigger both the push and PR workflow runs.
+Push runs to `main` and `master` publish the generated report to GitHub Pages, including runs where tests fail after producing results. Pushes to other branches still generate and upload the Allure report artifact, but do not deploy it. Each deployment replaces the report at the Pages URL, so it shows the most recently deployed push to either allowed branch. Pull request runs keep their own HTML report as an Actions artifact but do not deploy it to Pages. Pushing to a branch with an open PR can trigger both the push and PR workflow runs.
 
-For local report generation, install the Allure CLI and run `allure generate allure-results --clean -o allure-report`; see [Commands](./commands.md#reports). Set the Pages source to **GitHub Actions** in repository settings and allow the `github-pages` environment to deploy from branches whose pushes should publish a report.
+For local report generation, install the Allure CLI and run `allure generate allure-results --clean -o allure-report`; see [Commands](./commands.md#reports). Set the Pages source to **GitHub Actions** in repository settings and allow the `github-pages` environment to deploy from `main` and/or `master`, matching the branch or branches you use.
 
 The `docker-logs` artifact is also retained for 30 days. It contains container status, Docker Compose logs, and the Laravel log when available. Log collection and upload use `always()` so failed setup or tests can still be investigated. Logs are collected before container and volume cleanup.
 
