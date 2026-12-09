@@ -6,7 +6,7 @@ import type { RegisterUserRequest, SearchUserRequest } from "../api/userApi/type
 export const getRegisterUserRequest = (): RegisterUserRequest => {
     return {
         first_name: faker.person.firstName(),
-        last_name: faker.person.lastName(),
+        last_name: Array.from(faker.person.lastName()).slice(0, 20).join(""),
         email: faker.internet.email({ firstName: faker.string.uuid(), provider: "example.com" }),
         password: faker.internet.password({ length: 12, prefix: "Aa1!" }),
         address: {
