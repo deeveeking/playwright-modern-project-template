@@ -47,7 +47,10 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: env.threads,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [
+    ['list'],
+    ['allure-playwright', { resultsDir: 'allure-results' }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* UI base URL to use in actions like `await page.goto('')`. */

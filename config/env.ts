@@ -9,6 +9,7 @@ import {
     Environment,
     EnvironmentName,
     ResolvedEnvironment,
+    User,
 } from "./types/types";
 
 const envFilePath = resolve(__dirname, "../.env");
@@ -29,7 +30,11 @@ export const getEnvironment = (): ResolvedEnvironment => {
         ? true
         : (process.env.HEADLESS || "true") === "true";
     const browserName = process.env.TEST_BROWSER?.trim();
-    const threads = process.env.CI ? 3 : 1;
+    const threads = process.env.CI ? 2 : 1;
+    const adminUser: User = {
+        email: process.env.API_ADMIN_EMAIL || 'replace to the vault call for getting creds',
+        password: process.env.API_ADMIN_PASSWORD || 'replace to the vault call for getting creds',
+    };
 
     if (environmentName in environments) {
         const environment = environments[environmentName as EnvironmentName];
@@ -48,6 +53,7 @@ export const getEnvironment = (): ResolvedEnvironment => {
             projects: browserProject ? [browserProject] : environment.projects,
             headless,
             threads,
+            adminUser,
         };
     }
 
