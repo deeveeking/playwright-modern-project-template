@@ -61,7 +61,7 @@ The workflow defines job-level environment variables for the local Docker applic
 | `PST_APP_REF` | Pins the upstream application's source commit. |
 | `COMPOSE_PROJECT_NAME` | Unique for each workflow run and attempt; scopes containers, volumes, and cleanup. |
 
-GitHub Actions supplies `CI=true`. The current workflow uses one worker and environment-defined retries. Browser selection does not remove the dedicated `api` project.
+GitHub Actions supplies `CI=true`. The current workflow uses two workers and environment-defined retries. Browser selection does not remove the dedicated `api` project.
 
 Set the repository variable `TEST_BROWSER` to `firefox` to select Firefox. Leave it unset or empty to use the default `dev` browser list: Chromium, WebKit, Mobile Chrome, and Mobile Safari.
 
