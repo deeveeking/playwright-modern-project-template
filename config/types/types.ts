@@ -11,6 +11,11 @@ export const supportedBrowserProjects = [
 export type EnvironmentProject =
     (typeof supportedBrowserProjects)[number];
 
+export interface User {
+    email: string;
+    password: string;
+}
+
 export interface Environment {
     baseURL: string;
     baseApiURL: string;
@@ -22,4 +27,5 @@ export interface Environment {
 export interface ResolvedEnvironment extends Environment {
     headless: boolean;
     threads: number;
+    adminUser: User;
 }

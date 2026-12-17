@@ -1,13 +1,15 @@
 name: Playwright Tests
 on:
   push:
-    branches: [ main, master ]
+    branches: [ '**' ]
   pull_request:
     branches: [ main, master ]
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    outputs:
+      pages_artifact_id: ${{ steps.upload_pages.outputs.artifact_id }}
     env:
       TEST_ENV: dev
       TEST_BROWSER: ${{ vars.TEST_BROWSER || '' }}
@@ -70,6 +72,25 @@ jobs:
       run: npx playwright install --with-deps
     - name: Run Playwright tests
       run: npx playwright test
+    - name: Set up Java for Allure
+      if: ${{ !cancelled() }}
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Generate Allure HTML Report
+      id: generate_allure_report
+      if: ${{ !cancelled() }}
+      run: |
+        if [ ! -d allure-results ] || [ -z "$(find allure-results -type f -print -quit 2>/dev/null)" ]; then
+          echo "No Allure results found; skipping report generation."
+          echo "generated=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        npm install --global allure-commandline@latest
+        allure generate allure-results --clean -o allure-report
+        echo "generated=true" >> "$GITHUB_OUTPUT"
     - name: Collect application logs
       if: ${{ always() }}
       continue-on-error: true
@@ -85,9 +106,22 @@ jobs:
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
-        name: playwright-report
-        path: playwright-report/
+        name: allure-results
+        path: allure-results/
+        if-no-files-found: ignore
         retention-days: 30
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() && steps.generate_allure_report.outputs.generated == 'true' }}
+      with:
+        name: allure-report
+        path: allure-report/
+        retention-days: 30
+    - name: Upload GitHub Pages artifact
+      id: upload_pages
+      if: ${{ !cancelled() && github.event_name == 'push' && steps.generate_allure_report.outputs.generated == 'true' }}
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: allure-report/
     - uses: actions/upload-artifact@v4
       if: ${{ always() }}
       with:
@@ -101,3 +135,18 @@ jobs:
         if [ -f "$COMPOSE_FILE" ]; then
           docker compose down --volumes --remove-orphans
         fi
+
+  deploy-pages:
+    needs: test
+    if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && needs.test.outputs.pages_artifact_id != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy Allure Report to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

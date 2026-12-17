@@ -14,7 +14,7 @@ The implemented API and UI tests target Practice Software Testing. Visual, acces
 - Faker request generators and shared API logging with Pino
 - Cached admin authentication and user-specific tokens for browser storage state
 - Environment configurations for dev, stage, and prod, with browser and headless overrides
-- Screenshots and traces attached to the HTML report for failed UI tests
+- Allure result files with screenshots and traces for failed UI tests
 - Page objects with a shared header component, plus visual, accessibility, and performance placeholders
 
 ## UI Coverage
@@ -94,7 +94,7 @@ Check discovery without launching browsers:
 npm test -- tests/ui --list --reporter=list
 ```
 
-Failed UI tests retain traces and save screenshots when a page is available. Open the HTML report with `npx playwright show-report`, or download the `playwright-report` artifact from CI. See [Commands](./docs/commands.md) for all scripts and [Failure Artifacts](./docs/playwright-config.md#failure-artifacts) for recording behavior.
+Failed UI tests retain traces and save screenshots when a page is available. CI generates an Allure HTML report for push and pull request runs, and deploys the latest push report to GitHub Pages. See [Commands](./docs/commands.md) for report commands and [Failure Artifacts](./docs/playwright-config.md#failure-artifacts) for recording behavior.
 
 ## Documentation
 

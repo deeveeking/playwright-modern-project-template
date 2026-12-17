@@ -6,6 +6,7 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/allure-results
 *.txt
 
 # Local environment variables and credentials for exampe .env file
